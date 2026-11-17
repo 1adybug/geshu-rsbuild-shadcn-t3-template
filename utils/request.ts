@@ -1,4 +1,4 @@
-import { getErrorMessage, isPlainObject } from "@1adybug/tools"
+import { getErrorMessage, isPlainObject } from "@luzixu/tools"
 
 import { ApiOrigin, ApiPrefix } from "@/constants"
 

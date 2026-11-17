@@ -1,1 +1,1 @@
-export { default } from "@1adybug/eslint"
+export { default } from "@luzixu/eslint"

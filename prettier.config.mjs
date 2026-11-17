@@ -1,7 +1,7 @@
 // @ts-check
 
 /**
- * @type {import("@1adybug/prettier").Options}
+ * @type {import("@luzixu/prettier").Options}
  */
 const config = {
     semi: false,
@@ -9,7 +9,7 @@ const config = {
     arrowParens: "avoid",
     endOfLine: "lf",
     printWidth: 160,
-    plugins: ["@1adybug/prettier"],
+    plugins: ["@luzixu/prettier"],
     controlStatementBraces: "add",
     multiLineBraces: "add",
     nodeProtocol: "add",

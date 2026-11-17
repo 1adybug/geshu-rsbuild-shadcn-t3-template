@@ -1,4 +1,4 @@
-import { sdrrRsbuildPlugin } from "@1adybug/react-router-cli/rsbuild"
+import { sdrrRsbuildPlugin } from "@luzixu/react-router-cli/rsbuild"
 import { defineConfig } from "@rsbuild/core"
 import { pluginReact } from "@rsbuild/plugin-react"
 import { pluginSvgr } from "@rsbuild/plugin-svgr"
