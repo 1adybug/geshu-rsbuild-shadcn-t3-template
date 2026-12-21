@@ -1,6 +1,6 @@
 # 格数科技 Vite+ 项目模板
 
-使用 Vite+ 1.11.1、Vite 8、React 19、React Router 8 和 TypeScript 7。生产构建目标为 Chrome 102 及以上版本。建议使用 Node.js 24.11 或更新的 24.x 版本，项目通过 `packageManager` 指定 pnpm 12。
+使用 Vite+ 1.11.1、Vite 8、React 19、React Router 8 和 TypeScript 7。生产构建目标为 Chrome 102 及以上版本。项目通过 `package.json` 的 `engines.node` 指定 Node.js `26.x`，不固定次版本和补丁版本。包管理器由 `packageManager` 指定为 pnpm 12。
 
 ## 创建新项目
 
