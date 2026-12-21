@@ -22,7 +22,7 @@ const { list } = compat({
     version,
 })
 
-const modules = [...list].sort()
+const modules = list.toSorted()
 
 const content = [
     "// 本文件由 scripts/generatePolyfills.mjs 自动生成，请勿手动修改。",

@@ -6,6 +6,6 @@ export interface SendCaptchaResponse {
 }
 
 export async function sendCaptcha(usernameOrPhone: string) {
-    const response = await request<SendCaptchaResponse>("/auth/getCaptcha", { body: { usernameOrPhone } })
+    const response = await request<SendCaptchaResponse>("/auth/getCaptcha", { body: { usernameOrPhone: usernameOrPhone.trim() } })
     return response
 }

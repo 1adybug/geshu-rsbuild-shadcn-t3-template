@@ -30,7 +30,23 @@ export const Registry: FC<RegistryProps> = ({ children }) => {
     return (
         <QueryClientProvider client={queryClient}>
             <StyleProvider hashPriority="high" layer>
-                <ConfigProvider locale={zhCN} theme={{ token: { fontFamily: "Inter Variable, Noto Sans SC Variable, sans-serif" } }}>
+                <ConfigProvider
+                    locale={zhCN}
+                    theme={{
+                        token: {
+                            fontFamily: "Inter Variable, Noto Sans SC Variable, sans-serif",
+                            colorPrimary: "#155acd",
+                            colorPrimaryHover: "#104cb4",
+                            colorPrimaryActive: "#0c3c90",
+                            colorPrimaryBorder: "#155acd",
+                            colorError: "#b42318",
+                        },
+                        components: {
+                            Input: { colorBorder: "#808896" },
+                            Button: { defaultBorderColor: "#808896", colorTextDisabled: "#606979" },
+                        },
+                    }}
+                >
                     {context}
                     {children}
                 </ConfigProvider>

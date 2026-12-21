@@ -6,6 +6,12 @@ import { cookieStorage } from "@/utils/cookieStorage"
 
 import { logout } from "./logout"
 
+export class SessionExpiredError extends Error {
+    constructor() {
+        super("登录已过期，请重新登录")
+    }
+}
+
 export interface ResponseData<T = any> {
     json: T
     blob: Blob
@@ -56,8 +62,8 @@ export async function request<T = any, P extends ResponseType = "json">(input: s
         throw new Error(`Invalid response type: ${type}`)
 
     init.headers = new Headers(init.headers)
-    const token = cookieStorage.getItem("token")
-    init.headers.set("Authorization", `Bearer ${token}`)
+    const token = cookieStorage.getItem("token")?.trim()
+    if (token && !init.headers.has("Authorization")) init.headers.set("Authorization", `Bearer ${token}`)
 
     if (init.body && (isPlainObject(init.body) || Array.isArray(init.body))) {
         init.headers.set("Content-Type", "application/json")
@@ -70,14 +76,12 @@ export async function request<T = any, P extends ResponseType = "json">(input: s
 
         switch (type) {
             case "json": {
+                if (response.status === 401 && token) throw new SessionExpiredError()
                 const json = await response.json()
 
-                if (json.code === "302") {
-                    logout()
-                    throw new Error("登录已过期")
-                }
+                if (json.code === "302") throw new SessionExpiredError()
 
-                if (!json.success) throw new Error(json.message)
+                if (!response.ok || !json.success) throw new Error(json.message || "请求失败，请稍后重试")
                 return json.data
             }
             case "blob":
@@ -92,8 +96,12 @@ export async function request<T = any, P extends ResponseType = "json">(input: s
                 return response as any
         }
     } catch (error) {
-        if (error instanceof TypeError && error.message === "Failed to fetch") message.error("网络异常，请稍后再试")
-        else if (!hideError) message.error(getErrorMessage(error))
+        if (error instanceof SessionExpiredError) logout()
+
+        if (!hideError) {
+            if (error instanceof TypeError && error.message === "Failed to fetch") message.error("网络异常，请稍后再试")
+            else message.error(getErrorMessage(error))
+        }
 
         throw error
     }

@@ -12,6 +12,8 @@ export const queryClient = new QueryClient({
     },
 })
 
+export const accountQueryKey = ["get-account", undefined] as const
+
 export const CookiePrefix = import.meta.env.VITE_COOKIE_PREFIX
 
 export const ApiOrigin = import.meta.env.VITE_API_ORIGIN || location.origin
