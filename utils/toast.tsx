@@ -11,7 +11,7 @@ function warning(message: ToastMessage, options?: ToastOptions) {
 }
 
 export const toast = {
-    dismiss: hotToast.dismiss,
+    dismiss: hotToast.dismiss.bind(hotToast),
     error: hotToast.error,
     loading: hotToast.loading,
     success: hotToast.success,

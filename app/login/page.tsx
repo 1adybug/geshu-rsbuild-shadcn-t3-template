@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FC, useEffect, useState } from "react"
+import { type FC, type SubmitEvent, useEffect, useRef, useState } from "react"
 
 import type { LoginParams } from "@/apis/login"
 
@@ -17,90 +17,124 @@ const Page: FC = () => {
         code: "",
     })
 
-    const [left, setLeft] = useState(0)
+    const usernameRef = useRef<HTMLInputElement>(null)
+    const codeRef = useRef<HTMLInputElement>(null)
+    const [validateOnChange, setValidateOnChange] = useState(false)
+    const [secondsLeft, setSecondsLeft] = useState(0)
 
-    const { mutateAsync: login, isPending: isLoginPending } = useLogin()
+    const { mutate: login, isPending: isLoginPending } = useLogin()
 
-    const { mutateAsync: sendCaptcha, isPending: isSendCaptchaPending } = useSendCaptcha({
+    const { mutate: sendCaptcha, isPending: isSendCaptchaPending } = useSendCaptcha({
         onSuccess() {
-            setLeft(60)
+            setSecondsLeft(60)
+            codeRef.current?.focus()
         },
     })
 
     useEffect(() => {
-        if (left <= 0) return
-        const timeout = setTimeout(() => setLeft(current => current - 1), 1000)
+        if (secondsLeft <= 0) return
+        const timeout = setTimeout(() => setSecondsLeft(current => current - 1), 1000)
         return () => clearTimeout(timeout)
-    }, [left])
+    }, [secondsLeft])
 
     const isRequesting = isLoginPending || isSendCaptchaPending
     const usernameOrPhone = values.usernameOrPhone.trim()
     const code = values.code.trim()
 
-    function onUsernameOrPhoneChange(event: ChangeEvent<HTMLInputElement>) {
-        setValues(current => ({ ...current, usernameOrPhone: event.target.value }))
-    }
+    const missingUsername = validateOnChange && !usernameOrPhone
+    const missingCode = validateOnChange && !code
 
-    function onCodeChange(event: ChangeEvent<HTMLInputElement>) {
-        setValues(current => ({ ...current, code: event.target.value }))
-    }
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault()
+        if (isRequesting) return
 
-    async function loginAction() {
-        await login({ usernameOrPhone, code })
+        if (!usernameOrPhone || !code) {
+            setValidateOnChange(true)
+            const input = !usernameOrPhone ? usernameRef.current : codeRef.current
+            input?.focus()
+            return
+        }
+
+        login(values)
     }
 
     return (
-        <main className="grid h-full grid-cols-1 sm:grid-cols-2">
+        <main className="grid min-h-full grid-cols-1 sm:grid-cols-2">
             <title>登录</title>
-            <div className="relative p-8">
-                <div className="flex items-center gap-2">
-                    <div className="flex">
-                        <img className="h-10" src={logo} alt="logo" />
-                    </div>
+            <div className="grid min-w-0 grid-rows-[1fr_auto_1fr] gap-y-6 px-4 py-6 sm:px-6 md:p-8">
+                <div className="flex flex-wrap items-center gap-2 self-start">
+                    <img className="h-10 w-10 flex-none" src={logo} alt="" />
                     <h1 className="text-2xl font-bold">格数科技</h1>
                 </div>
-                <div className="absolute top-1/2 left-1/2 w-72 -translate-x-1/2 -translate-y-1/2">
-                    <form className="grid gap-4" action={loginAction}>
-                        <label className="sr-only" htmlFor="usernameOrPhone">
+                <form className="grid w-full min-w-0 max-w-xs gap-5 justify-self-center" method="post" noValidate onSubmit={handleSubmit}>
+                    <div className="grid min-w-0 gap-2">
+                        <label className="text-sm font-medium" htmlFor="usernameOrPhone">
                             用户名或手机号
                         </label>
                         <Input
+                            ref={usernameRef}
                             id="usernameOrPhone"
-                            className="h-10"
+                            className="min-h-12 border-muted-foreground"
                             name="usernameOrPhone"
                             value={values.usernameOrPhone}
-                            placeholder="用户名或手机号"
-                            autoComplete="off"
-                            onChange={onUsernameOrPhoneChange}
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            readOnly={isRequesting}
+                            required
+                            aria-invalid={missingUsername}
+                            aria-describedby={missingUsername ? "username-error" : undefined}
+                            onChange={event => setValues({ ...values, usernameOrPhone: event.target.value })}
                         />
-                        <div className="flex items-center gap-2">
-                            <label className="sr-only" htmlFor="code">
-                                验证码
-                            </label>
+                        {missingUsername && (
+                            <p id="username-error" className="text-sm text-destructive" role="alert">
+                                请输入用户名或手机号
+                            </p>
+                        )}
+                    </div>
+                    <div className="grid min-w-0 gap-2">
+                        <label className="text-sm font-medium" htmlFor="code">
+                            验证码
+                        </label>
+                        <div className="flex flex-wrap items-start gap-2">
                             <Input
+                                ref={codeRef}
                                 id="code"
-                                className="h-10 min-w-0"
+                                className="min-h-12 min-w-0 flex-[2_1_7rem] border-muted-foreground"
                                 name="code"
                                 value={values.code}
-                                placeholder="验证码"
-                                autoComplete="off"
-                                onChange={onCodeChange}
+                                autoComplete="one-time-code"
+                                autoCapitalize="none"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                readOnly={isLoginPending}
+                                required
+                                aria-invalid={missingCode}
+                                aria-describedby={missingCode ? "code-error" : undefined}
+                                onChange={event => setValues({ ...values, code: event.target.value })}
                             />
                             <Button
-                                className="h-10 min-w-24 flex-none"
+                                className="min-h-12 max-w-full flex-[1_0_7.5em] border-muted-foreground px-2 tabular-nums"
                                 type="button"
                                 variant="outline"
-                                disabled={isRequesting || left > 0 || !usernameOrPhone}
+                                disabled={isRequesting || secondsLeft > 0 || !usernameOrPhone}
+                                aria-busy={isSendCaptchaPending}
                                 onClick={() => sendCaptcha(usernameOrPhone)}
                             >
-                                {left > 0 ? `${left} 秒后重试` : "发送验证码"}
+                                {isSendCaptchaPending ? "发送中" : secondsLeft > 0 ? `${secondsLeft} 秒后重试` : "发送验证码"}
                             </Button>
                         </div>
-                        <Button className="h-10 w-full" type="submit" disabled={isRequesting || !usernameOrPhone || !code}>
-                            登录
-                        </Button>
-                    </form>
-                </div>
+                        {missingCode && (
+                            <p id="code-error" className="text-sm text-destructive" role="alert">
+                                请输入验证码
+                            </p>
+                        )}
+                    </div>
+                    <Button className="min-h-12 w-full" type="submit" disabled={isRequesting} aria-busy={isLoginPending}>
+                        {isLoginPending ? "登录中…" : "登录"}
+                    </Button>
+                </form>
             </div>
             <div className="hidden bg-cover bg-bottom sm:block" style={{ backgroundImage: `url(${loginBackground})` }} />
         </main>

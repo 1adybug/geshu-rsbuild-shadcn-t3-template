@@ -1,10 +1,10 @@
 import type { FC } from "react"
 
 const Page: FC = () => (
-    <div>
+    <main className="p-8">
         <title>用户管理</title>
-        <h1>用户管理</h1>
-    </div>
+        <h1 className="text-2xl font-bold">用户管理</h1>
+    </main>
 )
 
 export default Page

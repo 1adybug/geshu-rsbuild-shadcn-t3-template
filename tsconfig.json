@@ -1,6 +1,7 @@
 {
     "compilerOptions": {
-        "lib": ["DOM", "ESNext"],
+        "lib": ["DOM", "DOM.Iterable", "ESNext"],
+        "types": ["node"],
         "jsx": "react-jsx",
         "target": "ESNext",
         "noEmit": true,
@@ -10,10 +11,12 @@
         "resolveJsonModule": true,
         "moduleResolution": "bundler",
         "allowImportingTsExtensions": true,
+        "allowJs": true,
         "strict": true,
         "paths": {
             "@/*": ["./*"]
         }
     },
+    "include": ["**/*.ts", "**/*.tsx", "*.config.mts", "*.config.mjs", "scripts/*.mjs"],
     "exclude": ["node_modules", "dist"]
 }

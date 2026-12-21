@@ -1,6 +1,6 @@
 import { useId } from "react"
 
-import { createUseMutation } from "@1adybug/tanstack-query"
+import { createUseMutation } from "@luzixu/tanstack-query"
 
 import { sendCaptcha } from "@/apis/sendCaptcha"
 

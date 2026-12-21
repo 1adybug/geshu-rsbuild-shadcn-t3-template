@@ -111,21 +111,57 @@ body,
 
 :root {
     font-family: "Inter Variable", "Noto Sans SC Variable", sans-serif;
+    --scrollbar-thumb: #767676;
+    --scrollbar-track: #f2f2f2;
+    --scrollbar-thumb-hover: #454545;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+.dark {
+    --scrollbar-thumb: #a3a3a3;
+    --scrollbar-track: #262626;
+    --scrollbar-thumb-hover: #d4d4d4;
 }
 
-::-webkit-scrollbar-thumb {
-    background-color: rgb(0 0 0 / 25%);
+@media (prefers-contrast: more) {
+    :root {
+        --scrollbar-thumb: #000;
+        --scrollbar-track: #fff;
+        --scrollbar-thumb-hover: #000;
+    }
+
+    .dark {
+        --scrollbar-thumb: #fff;
+        --scrollbar-track: #000;
+        --scrollbar-thumb-hover: #fff;
+    }
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(0 0 0 / 45%);
-}
+@media (forced-colors: none) {
+    * {
+        scrollbar-width: thin;
+    }
 
-::-webkit-scrollbar-track {
-    background-color: rgb(0 0 0 / 5%);
+    @supports not (scrollbar-color: auto) {
+        * {
+            scrollbar-width: auto;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scrollbar-thumb-hover);
+        }
+
+        ::-webkit-scrollbar-track {
+            background-color: var(--scrollbar-track);
+        }
+    }
 }

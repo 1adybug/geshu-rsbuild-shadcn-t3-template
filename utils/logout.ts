@@ -1,10 +1,10 @@
 import type { Account } from "@/apis/login"
 
-import { queryClient } from "@/constants"
+import { accountQueryKey, queryClient } from "@/constants"
 
 import { cookieStorage } from "./cookieStorage"
 
 export function logout() {
     cookieStorage.removeItem("token")
-    queryClient.setQueryData<Account | null>(["get-account", undefined], null)
+    queryClient.setQueryData<Account | null>(accountQueryKey, null)
 }
