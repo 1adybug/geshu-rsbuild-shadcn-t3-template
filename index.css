@@ -145,13 +145,27 @@ body,
     font-family: "Inter Variable", "Noto Sans SC Variable", sans-serif;
     --scrollbar-thumb: #767676;
     --scrollbar-track: #f2f2f2;
+    --scrollbar-thumb-hover: #454545;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.dark {
+    --scrollbar-thumb: #a3a3a3;
+    --scrollbar-track: #262626;
+    --scrollbar-thumb-hover: #d4d4d4;
 }
 
 @media (prefers-contrast: more) {
     :root {
         --scrollbar-thumb: #000;
         --scrollbar-track: #fff;
+        --scrollbar-thumb-hover: #000;
+    }
+
+    .dark {
+        --scrollbar-thumb: #fff;
+        --scrollbar-track: #000;
+        --scrollbar-thumb-hover: #fff;
     }
 }
 
@@ -175,7 +189,7 @@ body,
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background-color: #454545;
+            background-color: var(--scrollbar-thumb-hover);
         }
 
         ::-webkit-scrollbar-track {
