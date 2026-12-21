@@ -39,7 +39,7 @@ vp dev
 
 安装时 `vp config --no-agent` 配置 Git 钩子。已有克隆请用 `vp hooks status` 确认状态。如果仍指向 `.husky/_`，确认原有自定义检查已迁移后，在该克隆执行一次 `vp hooks enable --replace-husky`。
 
-提交前，`.vite-hooks/pre-commit` 运行 `vp staged`。暂存的 JS 和 TS 文件依次执行 Oxlint 自动修复、Oxfmt 格式化和 Oxlint 严格复检。其他受支持的文件只执行格式化。
+每次提交前，`.vite-hooks/pre-commit` 先运行 `vp staged`，再运行 `vp run verify` 做全量检查。任一步失败都会阻止提交。`vp staged` 对暂存的 JS 和 TS 文件依次执行 Oxlint 自动修复、Oxfmt 格式化和 Oxlint 严格复检，对其他受支持的文件只执行格式化。
 
 ## 开发端口
 
