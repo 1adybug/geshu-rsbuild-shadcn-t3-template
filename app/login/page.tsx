@@ -19,9 +19,9 @@ const Page: FC = () => {
 
     const [left, setLeft] = useState(0)
 
-    const { mutateAsync: login, isPending: isLoginPending } = useLogin()
+    const { mutate: login, isPending: isLoginPending } = useLogin()
 
-    const { mutateAsync: sendCaptcha, isPending: isSendCaptchaPending } = useSendCaptcha({
+    const { mutate: sendCaptcha, isPending: isSendCaptchaPending } = useSendCaptcha({
         onSuccess() {
             setLeft(60)
         },
@@ -45,8 +45,8 @@ const Page: FC = () => {
         setValues(current => ({ ...current, code: event.target.value }))
     }
 
-    async function loginAction() {
-        await login({ usernameOrPhone, code })
+    function loginAction() {
+        if (!isRequesting && usernameOrPhone && code) login({ usernameOrPhone, code })
     }
 
     return (

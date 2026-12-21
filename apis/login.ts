@@ -19,10 +19,10 @@ export interface Account {
     role: Role
 }
 
-export async function login(param: LoginParams) {
+export async function login(params: LoginParams) {
     const response = await request<Account>("/auth/login", {
         method: "POST",
-        body: param,
+        body: { usernameOrPhone: params.usernameOrPhone.trim(), code: params.code.trim() },
     })
     return response
 }

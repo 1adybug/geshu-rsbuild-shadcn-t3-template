@@ -1,3 +1,5 @@
+import "./generated/polyfills"
+
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 

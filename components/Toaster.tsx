@@ -31,11 +31,11 @@ export const Toaster: FC = () => (
             },
             error: {
                 duration: 5000,
-                icon: <CircleXIcon className="text-destructive size-4" />,
+                icon: <CircleXIcon className="size-4 text-destructive" />,
             },
             loading: {
                 duration: Infinity,
-                icon: <LoaderCircleIcon className="text-primary size-4 animate-spin" />,
+                icon: <LoaderCircleIcon className="size-4 animate-spin text-primary" />,
             },
         }}
     >
@@ -47,7 +47,7 @@ export const Toaster: FC = () => (
                         <div className="min-w-0 flex-1 text-sm leading-4 font-medium">{message}</div>
                         {currentToast.type !== "loading" && (
                             <button
-                                className="text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring ml-0.5 inline-flex size-6 flex-none items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                                className="ml-0.5 inline-flex size-6 flex-none items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 type="button"
                                 aria-label="关闭通知"
                                 onClick={() => toast.dismiss(currentToast.id)}
