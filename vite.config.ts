@@ -1,7 +1,18 @@
+import fmt from "@luzixu/oxfmt"
+import { defineConfig as defineLintConfig } from "@luzixu/oxlint"
 import { sdrrVitePlugin } from "@luzixu/react-router-cli/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
 import svgr from "vite-plugin-svgr"
+import { defineConfig } from "vite-plus"
+
+import { generatePolyfills } from "./scripts/generatePolyfills.mjs"
+
+const lint = defineLintConfig({
+    projectDir: import.meta.dirname,
+    directories: {
+        node: ["scripts/**", "*.config.{js,mjs,cjs,ts,mts,cts}"],
+    },
+})
 
 function getDevelopmentPort() {
     const value = process.env.PORT?.trim()
@@ -15,9 +26,68 @@ function getDevelopmentPort() {
 }
 
 export default defineConfig(({ command, isPreview }) => ({
+    lint: {
+        ...lint,
+        options: { ...lint.options, denyWarnings: true },
+    },
+    fmt: {
+        ...fmt,
+        sortPackageJson: false,
+        sortTailwindcss: { config: "./tailwind.config.ts" },
+        ignorePatterns: [
+            "/public/",
+            "/dist/",
+            "/build/",
+            "/generated/",
+            "/components/Router.tsx",
+            "/.vscode/",
+            "/.agent/",
+            "/.agents/",
+            "/.cursor/",
+            "/AGENTS.md",
+            "/pnpm-workspace.yaml",
+            "/pnpm-lock.yaml",
+            "/package-lock.json",
+        ],
+    },
+    test: {
+        env: {
+            VITE_API_ORIGIN: "https://example.invalid",
+            VITE_API_PREFIX: "",
+            VITE_COOKIE_PREFIX: "",
+        },
+        unstubGlobals: true,
+        unstubEnvs: true,
+    },
+    run: {
+        tasks: {
+            polyfills: {
+                command: "node scripts/generatePolyfills.mjs",
+                cache: false,
+            },
+            verify: {
+                // 路由表不纳入 Git，需显式检查类型。导入顺序和排版由路由生成器管理。
+                command: "node scripts/prepareTypecheck.mjs && vp check --deny-warnings && vp check --no-fmt --no-lint components/Router.tsx",
+                cache: false,
+            },
+            fg: {
+                command: 'vp fmt && git add . && git commit -m "feat: format"',
+                cache: false,
+            },
+        },
+    },
+    staged: {
+        "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
+            "vp lint --fix --no-error-on-unmatched-pattern",
+            "vp fmt --no-error-on-unmatched-pattern",
+            "vp lint --deny-warnings --no-error-on-unmatched-pattern",
+        ],
+        "!(*.{js,jsx,mjs,cjs,ts,tsx,mts,cts})": "vp fmt --no-error-on-unmatched-pattern",
+    },
     plugins: [
         react({ compiler: true }),
         svgr(),
+        { name: "generate-polyfills", buildStart: generatePolyfills },
         sdrrVitePlugin(),
         {
             name: "sdrr:route-removal",
@@ -38,7 +108,12 @@ export default defineConfig(({ command, isPreview }) => ({
         alias: { "@": import.meta.dirname },
     },
     server: {
-        port: command === "serve" && !isPreview ? getDevelopmentPort() : undefined,
+        open: true,
+        // Vitest 同样以 serve 加载配置，但不监听开发端口。
+        port: command === "serve" && !isPreview && process.env.VITEST !== "true" ? getDevelopmentPort() : undefined,
+    },
+    preview: {
+        open: false,
     },
     build: {
         target: "chrome102",

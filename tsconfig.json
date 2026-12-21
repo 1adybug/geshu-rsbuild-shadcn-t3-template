@@ -11,11 +11,12 @@
         "resolveJsonModule": true,
         "moduleResolution": "bundler",
         "allowImportingTsExtensions": true,
+        "allowJs": true,
         "strict": true,
         "paths": {
             "@/*": ["./*"]
         }
     },
-    "include": ["**/*.ts", "**/*.tsx", "*.config.mts"],
+    "include": ["**/*.ts", "**/*.tsx", "*.config.mts", "scripts/*.mjs"],
     "exclude": ["node_modules", "dist"]
 }

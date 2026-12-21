@@ -1,6 +1,7 @@
 import { syncRouter } from "@luzixu/react-router-cli"
 
-import "./generatePolyfills.mjs"
+import { generatePolyfills } from "./generatePolyfills.mjs"
 
-// 独立执行类型检查时，Vite 尚未生成路由。
+// vp check 不启动开发服务，不能依赖 Vite 插件生成文件。
+await generatePolyfills()
 await syncRouter()

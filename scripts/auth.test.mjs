@@ -2,31 +2,24 @@ import { createElement } from "react"
 import { renderToString } from "react-dom/server"
 
 import { deepStrictEqual, rejects, strictEqual } from "node:assert/strict"
-import { test } from "node:test"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { MemoryRouter, useRoutes } from "react-router"
-import { runnerImport } from "vite"
+import { test, vi } from "vite-plus/test"
+
+import AdminLayout from "@/app/(auth)/(admin)/layout.tsx"
+
+import { useLogin } from "@/hooks/useLogin.ts"
 
 import { getAuthRedirect } from "../utils/authRedirect.ts"
 
 const origin = "https://example.invalid"
 
-const config = {
-    configFile: false,
-    envDir: false,
-    resolve: { alias: { "@": process.cwd() } },
-    define: { "import.meta.env.VITE_API_ORIGIN": JSON.stringify(origin) },
-}
-
 const key = ["get-account", undefined]
 
-await test("管理员布局渲染用户管理子路由，普通用户不能看到子页面", async t => {
-    const {
-        module: { default: AdminLayout },
-    } = await runnerImport("./app/(auth)/(admin)/layout.tsx", config)
+test("管理员布局渲染用户管理子路由，普通用户不能看到子页面", ({ onTestFinished }) => {
     const client = new QueryClient()
-    t.after(() => client.clear())
+    onTestFinished(() => client.clear())
 
     function Routes() {
         return useRoutes([{ Component: AdminLayout, children: [{ path: "user", element: "用户管理" }] }])
@@ -41,7 +34,7 @@ await test("管理员布局渲染用户管理子路由，普通用户不能看�
     strictEqual(render("User"), "")
 })
 
-await test("登录回跳保留查询串和锚点，并拒绝站外地址和登录页循环", () => {
+test("登录回跳保留查询串和锚点，并拒绝站外地址和登录页循环", () => {
     const target = "/user?tab=1&filter=a%2Bb#details"
     const redirect = (path, signedIn) => getAuthRedirect({ location: new URL(path, origin), signedIn, origin })
     const login = redirect(target, false)
@@ -54,11 +47,9 @@ await test("登录回跳保留查询串和锚点，并拒绝站外地址和登�
         strictEqual(redirect(`/login?${new URLSearchParams({ from })}`, true), "/")
 })
 
-await test("登录以新凭据复查账户，只有有效账户才能触发成功回调", async t => {
-    const {
-        module: { useLogin },
-    } = await runnerImport("./hooks/useLogin.ts", config)
+test("登录以新凭据复查账户，只有有效账户才能触发成功回调", async ({ onTestFinished }) => {
     const client = new QueryClient()
+    onTestFinished(() => client.clear())
 
     const account = { id: "1", username: "sample", role: "Admin", token: "test-session" }
 
@@ -73,20 +64,16 @@ await test("登录以新凭据复查账户，只有有效账户才能触发成�
     }
 
     renderToString(createElement(Login))
-    globalThis.document = { cookie: "" }
-    globalThis.message = { open: t.mock.fn(), destroy: t.mock.fn(), error: t.mock.fn() }
-
-    t.after(() => {
-        client.clear()
-        delete globalThis.document
-        delete globalThis.message
-    })
+    vi.stubGlobal("document", { cookie: "" })
+    vi.stubGlobal("message", { open: vi.fn(), destroy: vi.fn(), error: vi.fn() })
 
     let response
 
     const params = { usernameOrPhone: " sample ", code: " 0123a " }
 
-    t.mock.method(globalThis, "fetch", async (url, init) => {
+    vi.stubGlobal("fetch", async (url, init) => {
+        strictEqual(url.origin, origin)
+
         if (url.pathname === "/auth/login") {
             strictEqual(init.headers.has("Authorization"), false)
             deepStrictEqual(JSON.parse(init.body), { usernameOrPhone: "sample", code: "0123a" })
@@ -114,7 +101,7 @@ await test("登录以新凭据复查账户，只有有效账户才能触发成�
     deepStrictEqual(successes, [])
 
     strictEqual(
-        message.open.mock.calls.some(call => call.arguments[0].type === "success"),
+        message.open.mock.calls.some(([options]) => options.type === "success"),
         false,
     )
 
