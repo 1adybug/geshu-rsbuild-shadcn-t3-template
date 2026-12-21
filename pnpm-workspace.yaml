@@ -1,14 +1,10 @@
 allowBuilds:
     core-js: true
-    unrs-resolver: true
 minimumReleaseAgeExclude:
     - "@luzixu/antd"
-    - "@luzixu/eslint"
     - "@luzixu/hooks"
-    - "@luzixu/prettier-plugin-block-padding"
-    - "@luzixu/prettier-plugin-remove-braces"
-    - "@luzixu/prettier-plugin-sort-imports"
-    - "@luzixu/prettier"
+    - "@luzixu/oxfmt"
+    - "@luzixu/oxlint"
     - "@luzixu/react-router-cli"
     - "@luzixu/react"
     - "@luzixu/tanstack-query"

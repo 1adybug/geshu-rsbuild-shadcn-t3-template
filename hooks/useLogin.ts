@@ -19,9 +19,9 @@ export const useLogin = createUseMutation(() => {
                 duration: 0,
             })
         },
-        onSuccess(data, variables, onMutateResult, context) {
+        async onSuccess(data, variables, onMutateResult, context) {
             cookieStorage.setItem("token", data.token)
-            context.client.invalidateQueries({ queryKey: ["get-account", undefined] })
+            await context.client.invalidateQueries({ queryKey: ["get-account", undefined] })
 
             message.open({
                 key,

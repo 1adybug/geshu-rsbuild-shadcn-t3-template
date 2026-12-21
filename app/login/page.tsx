@@ -15,9 +15,9 @@ import { useSendCaptcha } from "@/hooks/useSendCaptcha"
 const Page: FC = () => {
     const [form] = useForm<LoginParams>()
 
-    const { mutateAsync: login, isPending: isLoginPending } = useLogin()
+    const { mutate: login, isPending: isLoginPending } = useLogin()
 
-    const { mutateAsync: sendCaptcha, isPending: isSendCaptchaPending } = useSendCaptcha({
+    const { mutate: sendCaptcha, isPending: isSendCaptchaPending } = useSendCaptcha({
         onSuccess() {
             setleft(60)
         },
@@ -59,7 +59,6 @@ const Page: FC = () => {
                             <FormSubscribe selector={(store: LoginParams) => store.usernameOrPhone}>
                                 {usernameOrPhone => (
                                     <Button
-                                        role="button"
                                         className="!h-10 min-w-24"
                                         disabled={isRequesting || left > 0 || !usernameOrPhone?.trim()}
                                         onClick={() => sendCaptcha(usernameOrPhone?.trim())}

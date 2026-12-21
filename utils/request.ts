@@ -18,8 +18,7 @@ export interface ResponseData<T = any> {
 export type ResponseType = keyof ResponseData
 
 export interface RequestOptions<T extends ResponseType = "json"> extends Omit<RequestInit, "body" | "method"> {
-    // eslint-disable-next-line
-    method?: "GET" | "POST" | "DELETE" | "HEAD" | "OPTIONS" | "PUT" | "PATCH" | "CONNECT" | "TRACE" | (string & {})
+    method?: "GET" | "POST" | "DELETE" | "HEAD" | "OPTIONS" | "PUT" | "PATCH" | "CONNECT" | "TRACE" | (string & Record<never, never>)
     /**
      * 响应的数据类型，默认 json
      * @default "json"
@@ -36,13 +35,14 @@ export async function request<T = any>(input: string | URL, options?: RequestOpt
 export async function request<P extends Exclude<ResponseType, "json">>(input: string | URL, options: RequestOptions<P>): Promise<ResponseData[P]>
 
 export async function request<T = any, P extends ResponseType = "json">(input: string | URL, options?: RequestOptions<P>): Promise<ResponseData<T>[P]> {
-    // eslint-disable-next-line
-    let { headers, type = "json", body, base, search = {}, method, hideError, ...rest } = options ?? {}
+    const { type = "json", base, search: initialSearch = {}, hideError, ...init } = options ?? {}
 
     const url = new URL(input, typeof input === "string" ? base || ApiOrigin?.trim() : undefined)
 
     if (ApiPrefix) url.pathname = `/${ApiPrefix}${url.pathname}`
     url.pathname = url.pathname.replace(/\/{2,}/g, "/")
+
+    let search = initialSearch
 
     if (Array.isArray(search)) search = search.map(item => item.map(i => String(i)))
     if (isPlainObject(search)) search = Object.entries(search).map(([key, value]) => [key, String(value)])
@@ -55,18 +55,18 @@ export async function request<T = any, P extends ResponseType = "json">(input: s
     if (type !== "json" && type !== "blob" && type !== "text" && type !== "arrayBuffer" && type !== "formData" && type !== "stream")
         throw new Error(`Invalid response type: ${type}`)
 
-    headers = new Headers(headers)
+    init.headers = new Headers(init.headers)
     const token = cookieStorage.getItem("token")
-    headers.set("Authorization", `Bearer ${token}`)
+    init.headers.set("Authorization", `Bearer ${token}`)
 
-    if (body && (isPlainObject(body) || Array.isArray(body))) {
-        headers.set("Content-Type", "application/json")
-        method ??= "POST"
-        body = JSON.stringify(body)
+    if (init.body && (isPlainObject(init.body) || Array.isArray(init.body))) {
+        init.headers.set("Content-Type", "application/json")
+        init.method ??= "POST"
+        init.body = JSON.stringify(init.body)
     }
 
     try {
-        const response = await fetch(url, { headers, body, method, ...rest } as RequestInit)
+        const response = await fetch(url, init as RequestInit)
 
         switch (type) {
             case "json": {
