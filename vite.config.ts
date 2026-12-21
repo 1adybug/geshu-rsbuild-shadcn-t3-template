@@ -76,14 +76,6 @@ export default defineConfig(({ command, isPreview }) => ({
             },
         },
     },
-    staged: {
-        "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
-            "vp lint --fix --no-error-on-unmatched-pattern",
-            "vp fmt --no-error-on-unmatched-pattern",
-            "vp lint --deny-warnings --no-error-on-unmatched-pattern",
-        ],
-        "!(*.{js,jsx,mjs,cjs,ts,tsx,mts,cts})": "vp fmt --no-error-on-unmatched-pattern",
-    },
     plugins: [
         react({ compiler: true }),
         svgr(),
