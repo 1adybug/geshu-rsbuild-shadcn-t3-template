@@ -44,5 +44,11 @@
         "vite-plus": "catalog:",
         "vite-plugin-svgr": "^5.2.0"
     },
-    "packageManager": "pnpm@12.26.0"
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "12.x",
+            "onFail": "error"
+        }
+    }
 }
